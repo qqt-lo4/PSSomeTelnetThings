@@ -32,6 +32,9 @@ $config = Invoke-ShellCommand $t "show running-config" -TimeoutSec 120
 Send-ShellText $t "enable"
 $r = Wait-ShellPattern $t ([ordered]@{ Secret = 'Password:\s*$'; Enabled = '#\s*$' }) -Response @{ Secret = $enableSecret }
 
+# Interactive terminal in the console (Ctrl+] gives the hand back, the session stays open)
+Enter-Shell $t
+
 Remove-TelnetSession $t
 
 # Device that asks for a password only (Cisco line password): the same call works
@@ -61,7 +64,7 @@ Without `-Prompt`, the login is considered done when no failure and no new promp
 |---|---|
 | ECHO, SGA (server side) | Accepted: the server echoes, character mode |
 | TTYPE | Accepted: `-TerminalType` (vt100) is sent when the server asks for it |
-| NAWS | Accepted: `-Columns` x `-Rows` (250 x 50, so long lines are not wrapped) |
+| NAWS | Accepted: `-Columns` x `-Rows` (250 x 50, so long lines are not wrapped); `Enter-Shell` sends the size of the console window, then the former size when leaving |
 | SGA (client side) | Accepted |
 | Others (LINEMODE, NEW-ENVIRON, TSPEED...) | Refused |
 
@@ -80,7 +83,7 @@ The client answers the requests of the server and does not start any negotiation
 
 | Function | Description |
 |---|---|
-| `New-TelnetTransport` | TCP connection and transport (receive, send, state, close) for PSSomeShellThings |
+| `New-TelnetTransport` | TCP connection and transport (receive, send, resize, state, close) for PSSomeShellThings |
 | `Read-TelnetData` | Separates the data from the Telnet commands, answers the negotiation (parser state kept between reads) |
 | `Invoke-TelnetNegotiation` | Answers WILL / WONT / DO / DONT without loops |
 | `Send-TelnetWindowSize` | NAWS subnegotiation |
@@ -93,6 +96,10 @@ The client answers the requests of the server and does not start any negotiation
 
 - Telnet has no encryption and no server authentication: the password and the whole session can be read or changed on the network. Prefer SSH (`New-SshSession`, with `-AllowLegacyAlgorithms` or `-AllowSsh1` for old equipment).
 - The password is taken as a `PSCredential` and converted to plain text only when it is sent.
+
+## Tests
+
+`tests\Test-Telnet.ps1` starts two instances of `tests\Start-TelnetTestServer.ps1` on 127.0.0.1 (a switch emulation, with user name and password on port 2323, password only on port 2324; PuTTY's `plink -telnet` works against it), then tests the login (success, failures, without `-Prompt`, without `-Credential`), the negotiated terminal type and size, the resize, the pager, `enable`, the automatic answers, the 0xFF data byte and the closing of the connection. Run it with Windows PowerShell 5.1 and PowerShell 7; the servers are stopped at the end.
 
 ## License
 

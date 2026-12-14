@@ -6,7 +6,8 @@
     .DESCRIPTION
         Receive waits for data (socket poll), reads what is available and returns the data without
         the Telnet commands (Read-TelnetData answers them). Send encodes the data (IAC doubled, CR
-        NUL) and writes it. Close closes the TCP connection.
+        NUL) and writes it. Resize sends the new window size (NAWS) when the server accepted it.
+        Close closes the TCP connection.
 
     .PARAMETER ComputerName
         Server name or address.
@@ -91,6 +92,12 @@
             Param($Transport, [byte[]]$Data)
             if ($Transport.Closed) { throw "The Telnet connection to $($Transport.ComputerName) is closed." }
             Send-TelnetCommand $Transport (ConvertTo-TelnetData $Data) -Raw
+        }
+        Resize        = {
+            Param($Transport, [int]$Columns, [int]$Rows)
+            $Transport.Columns = $Columns; $Transport.Rows = $Rows
+            # The new size is sent only when the server accepted NAWS
+            if ($Transport.LocalOptions[31]) { Send-TelnetWindowSize $Transport }
         }
         IsOpen        = {
             Param($Transport)

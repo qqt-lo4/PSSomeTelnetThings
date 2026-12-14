@@ -5,8 +5,8 @@ if (-not (Get-Command New-ShellState -ErrorAction SilentlyContinue)) {
     else { Import-Module PSSomeShellThings -Global -ErrorAction Stop }
 }
 
-# Load all .ps1 functions from the module directory and subdirectories
-foreach ($Script in (Get-ChildItem -Path $PSScriptRoot -Filter '*.ps1' -File -Recurse -FollowSymlink)) {
+# Load all .ps1 functions from the functions directory and its subdirectories (not the tests)
+foreach ($Script in (Get-ChildItem -Path (Join-Path $PSScriptRoot 'functions') -Filter '*.ps1' -File -Recurse -FollowSymlink)) {
     try {
         . $Script.FullName
     } catch {

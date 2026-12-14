@@ -5,7 +5,7 @@
     RootModule        = 'PSSomeTelnetThings.psm1'
 
     # Version number of this module
-    ModuleVersion     = '1.0.0'
+    ModuleVersion     = '1.1.0'
 
     # ID used to uniquely identify this module
     GUID              = 'f0e4d807-0515-487d-8507-ea3a8fad86b9'
